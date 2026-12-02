@@ -80,37 +80,5 @@ exports.getByUser = async (userId) => {
     }));
 };
 
-exports.getByUser = async (userId) => {
-    const result = await new sql.Request()
-        .input('user_id', sql.Int, userId)
-        .query(`
-      SELECT b.booking_id, b.number_of_people, b.total_price,
-             b.booking_status, b.payment_status, b.created_at,
-             t.trip_id, t.title, t.start_date, t.end_date, t.meeting_point,
-             (SELECT TOP 1 i.image_url
-              FROM TripImages i
-              WHERE i.trip_id = t.trip_id
-              ORDER BY i.image_id) AS cover_image
-      FROM Bookings b
-      INNER JOIN Trips t ON t.trip_id = b.trip_id
-      WHERE b.user_id = @user_id
-      ORDER BY b.created_at DESC
-    `);
 
-    return result.recordset.map((r) => ({
-        booking_id: r.booking_id,
-        number_of_people: r.number_of_people,
-        total_price: r.total_price,
-        booking_status: r.booking_status,
-        payment_status: r.payment_status,
-        created_at: r.created_at,
-        trip: {
-            trip_id: r.trip_id,
-            title: r.title,
-            start_date: r.start_date,
-            end_date: r.end_date,
-            meeting_point: r.meeting_point,
-            cover_image: r.cover_image,
-        },
-    }));
 };
