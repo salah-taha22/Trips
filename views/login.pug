@@ -1,0 +1,16 @@
+extends layout
+block content
+  section.auth-section
+    .auth-card
+      p.eyebrow WELCOME BACK
+      h1 Log in
+      p.auth-subtitle Continue planning your next adventure.
+      if error
+        .alert= error
+      form.auth-form(action="/login" method="POST")
+        label(for="email") Email address
+        input#email(type="email" name="email" placeholder="you@example.com" required)
+        label(for="password") Password
+        input#password(type="password" name="password" placeholder="Your password" required)
+        button.button.button-primary.button-full(type="submit") Log in
+      p.auth-switch New here? #[a(href="/signup") Create an account]
