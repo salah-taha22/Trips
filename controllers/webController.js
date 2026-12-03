@@ -26,9 +26,9 @@ exports.getSignup = (req, res) => res.render('signup', { title: 'Create account'
 exports.postLogin = async (req, res, next) => {
   try {
     const { email, password } = req.body;
-    if (!email || !password) return res.status(400).render('login', { title: 'Log in', error: 'Enter your email and password.', user: null });
+    if (!email || !password) return res.status(400).render('login', { title: 'Log in', error: 'Enter your email and password.', user: req.user });
     const user = await User.findByEmail(email);
-    if (!user || !(await bcrypt.compare(password, user.password))) return res.status(401).render('login', { title: 'Log in', error: 'Invalid email or password.', user: null });
+    if (!user || !(await bcrypt.compare(password, user.password))) return res.status(401).render('login', { title: 'Log in', error: 'Invalid email or password.', user: req.user });
     setTokenCookie(res, jwt.sign({ user_id: user.user_id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '1d' }));
     res.redirect(user.role === 'admin' ? '/admin/trips/new' : '/trips');
   } catch (err) { next(err); }
@@ -36,13 +36,13 @@ exports.postLogin = async (req, res, next) => {
 exports.postSignup = async (req, res, next) => {
   try {
     const { name, email, phone, password } = req.body;
-    if (!name || !email || !phone || !password || password.length < 8 || !/^01[0125][0-9]{8}$/.test(phone)) return res.status(400).render('signup', { title: 'Create account', error: 'Check your details. Use a valid Egyptian mobile number and a password of at least 8 characters.', user: null });
+    if (!name || !email || !phone || !password || password.length < 8 || !/^01[0125][0-9]{8}$/.test(phone)) return res.status(400).render('signup', { title: 'Create account', error: 'Check your details. Use a valid Egyptian mobile number and a password of at least 8 characters.', user: req.user });
     await User.create({ name: name.trim(), email, phone, password: await bcrypt.hash(password, 10) });
     const user = await User.findByEmail(email);
     setTokenCookie(res, jwt.sign({ user_id: user.user_id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '1d' }));
     res.redirect('/trips');
   } catch (err) {
-    if (err.number === 2627 || err.number === 2601) return res.status(409).render('signup', { title: 'Create account', error: 'This email is already registered.', user: null });
+    if (err.number === 2627 || err.number === 2601) return res.status(409).render('signup', { title: 'Create account', error: 'This email is already registered.', user: req.user });
     next(err);
   }
 };
@@ -68,12 +68,15 @@ exports.getNewTrip = (req, res) => res.render('admin-new-trip', { title: 'Add a 
 exports.createTrip = async (req, res, next) => {
   try {
     const { title, description, start_date, end_date, meeting_point, price, capacity, images, places } = req.body;
+    const start = new Date(start_date), end = new Date(end_date);
     const data = {
-      title, description, start_date, end_date, meeting_point, price: Number(price), capacity: Number(capacity),
+      title, description, start_date: start, end_date: end, meeting_point, price: Number(price), capacity: Number(capacity),
       images: (images || '').split('\n').map(x => x.trim()).filter(Boolean),
       places: (places || '').split('\n').map(x => x.trim()).filter(Boolean)
     };
-    if (!title || !meeting_point || !start_date || !end_date || !Number.isFinite(data.price) || !Number.isInteger(data.capacity)) return res.status(400).render('admin-new-trip', { title: 'Add a trip', user: req.user, error: 'Please complete all required fields with valid values.' });
+    if (!title || !meeting_point || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start || !Number.isFinite(data.price) || data.price < 0 || !Number.isInteger(data.capacity) || data.capacity < 1) {
+      return res.status(400).render('admin-new-trip', { title: 'Add a trip', user: req.user, error: 'Please complete all required fields with valid values. End date must be after start date.' });
+    }
     await Trip.create(data);
     res.redirect('/trips');
   } catch (err) { next(err); }
