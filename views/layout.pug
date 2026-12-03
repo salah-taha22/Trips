@@ -12,7 +12,8 @@ html(lang="en")
   body
     header.site-header
       .container.nav-wrap
-        a.brand(href="/") trips<span>.</span>
+        a.brand(href="/") trips
+          span .
         nav.main-nav
           a(href="/trips") Explore
           if user
@@ -28,6 +29,7 @@ html(lang="en")
       block content
     footer.site-footer
       .container.footer-inner
-        a.brand(href="/") trips<span>.</span>
+        a.brand(href="/") trips
+          span .
         p Find your next story.
     script(src="/js/main.js" defer)
