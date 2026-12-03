@@ -1,0 +1,59 @@
+extends layout
+block content
+  section.hero
+    .container.hero-grid
+      .hero-copy
+        p.eyebrow YOUR NEXT ADVENTURE STARTS HERE
+        h1 Go beyond the #[em ordinary.]
+        p.hero-text Discover places, meet people, and make memories that stay with you. Your next great trip is just around the corner.
+        .hero-actions
+          a.button.button-primary(href="/trips") Explore trips
+          a.button.button-ghost(href="/signup") Join the community
+        .hero-note
+          span.avatar-stack
+            i
+            i
+            i
+          span Thoughtfully planned experiences
+      .hero-visual
+        .hero-image.hero-image-main
+          img(src="https://images.unsplash.com/photo-1530789253388-582c481c54b0?auto=format&fit=crop&w=1000&q=85" alt="Mountain lake surrounded by nature")
+        .floating-card
+          span.card-icon ✦
+          div
+            strong Find your escape
+            small New places. Real memories.
+        .hero-image.hero-image-small
+          img(src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=500&q=85" alt="Beautiful travel landscape")
+  section.section
+    .container
+      .section-heading
+        div
+          p.eyebrow CURATED FOR YOU
+          h2 Find a trip worth remembering
+        a.text-link(href="/trips") View all trips →
+      if trips.length
+        .trip-grid
+          each trip in trips
+            article.trip-card
+              a.trip-card-image(href='/trips/' + trip.trip_id)
+                img(src=trip.cover_image || 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80' alt=trip.title)
+                span.image-tag Adventure
+              .trip-card-body
+                p.trip-meta #{new Date(trip.start_date).toLocaleDateString('en', { month: 'short', day: 'numeric' })} · #{trip.available_seats} seats left
+                h3
+                  a(href='/trips/' + trip.trip_id)= trip.title
+                .trip-card-bottom
+                  strong #{Number(trip.price).toLocaleString()} EGP
+                  a.arrow-link(href='/trips/' + trip.trip_id) View details →
+      else
+        .empty-state
+          h3 New adventures are on the way
+          p There are no trips published yet.
+          a.button.button-primary(href="/trips") Explore trips
+  section.cta-band
+    .container.cta-content
+      div
+        p.eyebrow MAKE THE MOST OF YOUR TIME
+        h2 The world is waiting. Are you in?
+      a.button.button-light(href="/trips") Find your next trip

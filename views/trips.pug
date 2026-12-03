@@ -1,0 +1,28 @@
+extends layout
+block content
+  section.page-hero
+    .container
+      p.eyebrow THE JOURNEY BEGINS
+      h1 Explore trips
+      p Browse our available experiences and choose where your next story begins.
+  section.section
+    .container
+      if trips.length
+        .trip-grid
+          each trip in trips
+            article.trip-card
+              a.trip-card-image(href='/trips/' + trip.trip_id)
+                img(src=trip.cover_image || 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80' alt=trip.title)
+                span.image-tag #{trip.available_seats > 0 ? 'Available' : 'Sold out'}
+              .trip-card-body
+                p.trip-meta #{new Date(trip.start_date).toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' })} · #{trip.places_count} places
+                h3
+                  a(href='/trips/' + trip.trip_id)= trip.title
+                p.trip-location ⌖ #{trip.meeting_point}
+                .trip-card-bottom
+                  strong #{Number(trip.price).toLocaleString()} EGP
+                  a.arrow-link(href='/trips/' + trip.trip_id) Explore →
+      else
+        .empty-state
+          h3 No trips available yet
+          p Check back soon for new destinations.

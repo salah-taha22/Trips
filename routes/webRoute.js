@@ -1,0 +1,17 @@
+const express = require('express');
+const webController = require('../controllers/webController');
+const webAuth = require('../middlware/webAuth');
+const router = express.Router();
+router.get('/', webController.getHome);
+router.get('/trips', webController.getTrips);
+router.get('/trips/:id', webController.getTrip);
+router.get('/login', webController.getLogin);
+router.post('/login', webController.postLogin);
+router.get('/signup', webController.getSignup);
+router.post('/signup', webController.postSignup);
+router.post('/logout', webController.logout);
+router.get('/my-bookings', webAuth.protect, webController.getMyBookings);
+router.post('/trips/:id/book', webAuth.protect, webAuth.restrictTo('user'), webController.bookTrip);
+router.get('/admin/trips/new', webAuth.protect, webAuth.restrictTo('admin'), webController.getNewTrip);
+router.post('/admin/trips', webAuth.protect, webAuth.restrictTo('admin'), webController.createTrip);
+module.exports = router;

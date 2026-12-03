@@ -1,0 +1,35 @@
+extends layout
+block content
+  section.auth-section
+    .auth-card.auth-card-wide
+      p.eyebrow ADMIN WORKSPACE
+      h1 Add a new trip
+      p.auth-subtitle Publish a new experience for travelers.
+      if error
+        .alert= error
+      form.auth-form(action="/admin/trips" method="POST")
+        label(for="title") Trip title
+        input#title(type="text" name="title" maxlength="150" required)
+        label(for="description") Description
+        textarea#description(name="description" rows="4")
+        .form-row
+          div
+            label(for="start_date") Start date
+            input#start_date(type="datetime-local" name="start_date" required)
+          div
+            label(for="end_date") End date
+            input#end_date(type="datetime-local" name="end_date" required)
+        label(for="meeting_point") Meeting point
+        input#meeting_point(type="text" name="meeting_point" maxlength="255" required)
+        .form-row
+          div
+            label(for="price") Price (EGP)
+            input#price(type="number" name="price" min="0" step="0.01" required)
+          div
+            label(for="capacity") Capacity
+            input#capacity(type="number" name="capacity" min="1" step="1" required)
+        label(for="images") Image URLs (one per line)
+        textarea#images(name="images" rows="3" placeholder="https://...")
+        label(for="places") Places to visit (one per line)
+        textarea#places(name="places" rows="3" placeholder="First place")
+        button.button.button-primary.button-full(type="submit") Publish trip
