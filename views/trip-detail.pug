@@ -1,0 +1,62 @@
+extends layout
+block content
+  if trip
+    section.detail-section
+      .container
+        a.back-link(href="/trips") ← All trips
+        if error
+          .alert= error
+        .detail-heading
+          div
+            p.eyebrow YOUR NEXT ADVENTURE
+            h1= trip.title
+            p.trip-location ⌖ #{trip.meeting_point}
+          .detail-price
+            small Starting from
+            strong #{Number(trip.price).toLocaleString()} EGP
+        if trip.images && trip.images.length
+          .gallery
+            each image, index in trip.images.slice(0, 4)
+              img(src=image alt=trip.title + ' photo ' + (index + 1))
+        else
+          .gallery.gallery-fallback
+            img(src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1400&q=85" alt="Travel destination")
+        .detail-layout
+          .detail-main
+            h2 About this trip
+            p.description= trip.description || 'A memorable experience is waiting for you.'
+            if trip.places && trip.places.length
+              h2 Places you will visit
+              ul.place-list
+                each place in trip.places
+                  li= place
+          aside.booking-panel
+            h3 Make it yours
+            .booking-facts
+              p
+                span Start date
+                strong= new Date(trip.start_date).toLocaleDateString()
+              p
+                span End date
+                strong= new Date(trip.end_date).toLocaleDateString()
+              p
+                span Available seats
+                strong= trip.available_seats
+              p
+                span Capacity
+                strong= trip.capacity
+            if user && user.role === 'user'
+              if trip.available_seats > 0
+                form(action='/trips/' + trip.trip_id + '/book' method="POST")
+                  label(for="number_of_people") Number of people
+                  input#number_of_people(type="number" name="number_of_people" min="1" max=trip.available_seats value="1" required)
+                  button.button.button-primary.button-full(type="submit") Book this trip
+              else
+                p.sold-out This trip is fully booked.
+            else if !user
+              a.button.button-primary.button-full(href="/login") Log in to book
+            else
+              p.admin-note Admin accounts cannot make bookings.
+  else
+    .container.empty-state
+      h2 Trip not found
