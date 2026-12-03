@@ -1,0 +1,20 @@
+extends layout
+block content
+  section.auth-section
+    .auth-card
+      p.eyebrow START YOUR JOURNEY
+      h1 Create account
+      p.auth-subtitle Join us and discover your next favorite place.
+      if error
+        .alert= error
+      form.auth-form(action="/signup" method="POST")
+        label(for="name") Full name
+        input#name(type="text" name="name" maxlength="30" placeholder="Your name" required)
+        label(for="email") Email address
+        input#email(type="email" name="email" placeholder="you@example.com" required)
+        label(for="phone") Egyptian mobile number
+        input#phone(type="tel" name="phone" pattern="01[0125][0-9]{8}" placeholder="01xxxxxxxxx" required)
+        label(for="password") Password
+        input#password(type="password" name="password" minlength="8" placeholder="At least 8 characters" required)
+        button.button.button-primary.button-full(type="submit") Create account
+      p.auth-switch Already have an account? #[a(href="/login") Log in]
