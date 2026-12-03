@@ -13,7 +13,7 @@ block content
             article.booking-row
               img(src=booking.trip.cover_image || 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=500&q=80' alt=booking.trip.title)
               .booking-info
-                p.trip-meta Booking ##{booking.booking_id} · #{new Date(booking.created_at).toLocaleDateString()}
+                p.trip-meta Booking # #{booking.booking_id} · #{new Date(booking.created_at).toLocaleDateString()}
                 h3= booking.trip.title
                 p.trip-location #{new Date(booking.trip.start_date).toLocaleDateString()} · #{booking.number_of_people} people
               .booking-total
