@@ -1,0 +1,26 @@
+extends layout
+block content
+  section.page-hero
+    .container
+      p.eyebrow YOUR TRAVEL PLANS
+      h1 My bookings
+      p All your booked trips, together in one place.
+  section.section
+    .container
+      if bookings.length
+        .booking-list
+          each booking in bookings
+            article.booking-row
+              img(src=booking.trip.cover_image || 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=500&q=80' alt=booking.trip.title)
+              .booking-info
+                p.trip-meta Booking ##{booking.booking_id} · #{new Date(booking.created_at).toLocaleDateString()}
+                h3= booking.trip.title
+                p.trip-location #{new Date(booking.trip.start_date).toLocaleDateString()} · #{booking.number_of_people} people
+              .booking-total
+                strong #{Number(booking.total_price).toLocaleString()} EGP
+                span.status-pill= booking.booking_status
+      else
+        .empty-state
+          h2 No bookings yet
+          p Your next adventure is waiting.
+          a.button.button-primary(href="/trips") Explore trips
